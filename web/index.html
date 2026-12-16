@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ZeroLeak · Private statement review</title>
+  <link rel="stylesheet" href="studio.css">
+  <style>
+    :root {
+      --bg: #090e17;
+      --surface: #111827;
+      --surface-2: #182235;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --sky: #38bdf8;
+      --border: #24324a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container { max-width: 1060px; margin: 0 auto; padding: 24px 18px 64px; }
+    .topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 18px; }
+    .status-pill {
+      display: inline-block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.14);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+    .status-offline { background: rgba(16, 185, 129, 0.28); color: #a7f3d0; border-color: var(--emerald); }
+    h1 { font-size: clamp(1.85rem, 4vw, 2.7rem); margin: 0 0 8px; letter-spacing: -0.025em; }
+    .subtitle { color: var(--muted); font-size: 1.02rem; margin: 0 0 22px; max-width: 760px; }
+    .dropzone {
+      border: 2px dashed var(--emerald);
+      border-radius: 16px;
+      padding: 30px 22px;
+      text-align: center;
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.08), rgba(17, 24, 39, 0.94));
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .dropzone.dragover { background: rgba(16, 185, 129, 0.18); border-color: #6ee7b7; }
+    .drop-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 16px; }
+    .paste-details { margin-top: 16px; text-align: left; }
+    .paste-details textarea {
+      width: 100%;
+      min-height: 92px;
+      margin-top: 8px;
+      background: #070b14;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-family: ui-monospace, monospace;
+      font-size: 12px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 9px 15px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      text-decoration: none;
+      border: 1px solid transparent;
+    }
+    .btn-primary { background: var(--emerald); color: #052e16; }
+    .btn-primary:hover { background: #34d399; }
+    .btn-secondary { background: var(--surface-2); color: var(--text); border-color: var(--border); }
+    .btn-ghost { background: transparent; color: #cbd5e1; border-color: var(--border); }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-top: 24px;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    .kpi-val { font-size: 1.55rem; font-weight: 800; font-family: ui-monospace, monospace; color: #34d399; margin-top: 4px; }
+    .kpi-sub { font-size: 12px; color: var(--muted); }
+    .files-strip { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .file-pill {
+      font-size: 12px;
+      font-family: ui-monospace, monospace;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 8px;
+      color: #cbd5e1;
+    }
+    .toolbar {
+      margin-top: 18px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .toolbar-inputs { display: flex; flex-wrap: wrap; gap: 8px; flex: 1; }
+    .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+    .filter-pill {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .filter-pill.active { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border-color: var(--emerald); }
+    .card {
+      margin-top: 14px;
+      padding: 18px 20px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .card-locked { border-style: dashed; border-color: var(--amber); background: rgba(245, 158, 11, 0.06); }
+    .card-dismissed { opacity: 0.52; }
+    .card-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; }
+    .head-left { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .badge { font-size: 11px; font-family: ui-monospace, monospace; padding: 3px 8px; border-radius: 6px; font-weight: 700; }
+    .badge-free { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
+    .badge-lock { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
+    .badge-cadence { background: var(--surface-2); color: #94a3b8; border: 1px solid var(--border); }
+    .amount { font-family: ui-monospace, monospace; font-size: 1.18rem; font-weight: 700; color: #34d399; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 12px; }
+    .chip { font-size: 12px; background: var(--surface-2); border: 1px solid var(--border); padding: 3px 9px; border-radius: 6px; color: #cbd5e1; }
+    .chip-adr { border-color: var(--sky); color: #7dd3fc; }
+    .warning-box {
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: #fde68a;
+      font-size: 0.88rem;
+      margin-bottom: 12px;
+    }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .script-details { margin-top: 12px; }
+    .script-details pre {
+      background: #070b14;
+      padding: 12px;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 12px;
+      color: #cbd5e1;
+      border: 1px solid var(--border);
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-top: 20px; }
+    .panel { padding: 18px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); margin-top: 18px; }
+    .muted { color: var(--muted); font-size: 0.9rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; margin-top: 8px; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; }
+    canvas { width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--border); margin-top: 12px; }
+    input, select {
+      background: #070b14;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.88rem;
+    }
+    dialog {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      max-width: 460px;
+      width: 92%;
+    }
+    dialog::backdrop { background: rgba(0, 0, 0, 0.72); }
+    footer {
+      margin-top: 48px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 0.84rem;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    iframe#parser-sandbox { display: none; width: 0; height: 0; border: 0; }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <nav><b><i>∅</i> ZeroLeak</b><a href="tour.mp4">Watch tour ↗</a><a href="#process">How it works</a><span id="airplane-status"></span><button id="reset-btn" class="btn btn-ghost">Reset session</button></nav>
+    <p role="alert" id="error"></p>
+    <div id="intro">
+    <div class="hero"><div class="copy">
+    <small>01 &nbsp; / &nbsp; PRIVATE STATEMENT REVIEW</small>
+    <h1>Find the costs<br>that <em>slip by.</em></h1>
+    <p>Spot recurring payments, price rises and possible duplicates. Review each charge before you act.</p>
+    </div>
+    <section id="dropzone" class="dropzone">
+      <svg width="56" height="56" viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="4" width="33" height="44" rx="6"/><path d="M16 16h17M16 23h12M16 30h7"/><circle cx="39" cy="38" r="14" fill="#143132"/><path d="M39 45V31m-6 6 6-6 6 6"/></svg>
+      <h2>Drop statements here</h2>
+      CSV or text PDF · 10 MB total
+      <div class="drop-actions">      <div class="drop-actions">
+        <input id="file-input" type="file" accept=".csv,.pdf,.txt" multiple hidden>
+        <button id="choose" class="btn btn-primary">Choose files ↑</button>
+        <button id="demo-btn" class="btn btn-secondary">Try a sample →</button>
+      </div>
+      <details class="paste-details">
+        <summary class="muted" style="cursor:pointer;">Or paste raw CSV / copied PDF statement lines</summary>
+        <textarea maxlength="1000000" aria-label="Statement rows" id="paste-input" placeholder="Paste CSV or bank PDF statement lines here..."></textarea>
+        <button id="parse-paste-btn" class="btn btn-secondary" type="button" style="margin-top:8px;">Audit Pasted Text Offline</button>
+      </details>
+    </section>
+
+    </div></div>
+    <section id="results-section" hidden>
+      <h2 id="source"></h2>
+      <p>Estimates may overlap. Check the original charges, dates and terms before using any draft. External links open outside ZeroLeak.</p>
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-label">Estimated annual impact</div>
+          <div class="kpi-val" id="kpi-total">£0.00/yr</div>
+          <div class="kpi-sub" id="kpi-count">0 active</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Largest active estimate</div>
+          <div class="kpi-val" id="kpi-free">£0.00/yr</div>
+          <div class="kpi-sub">Annualised amount</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Bacs SUNs Tracked</div>
+          <div class="kpi-val" id="kpi-suns">0</div>
+          <div class="kpi-sub">6-digit DD originators</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Offline Parse Latency</div>
+          <div class="kpi-val" id="kpi-speed">0.0 ms</div>
+          <div class="kpi-sub">0 KB uploaded to server</div>
+        </div>
+      </div>
+
+      <div id="files-strip" class="files-strip"></div>
+
+      <div class="toolbar">
+        <div class="toolbar-inputs">
+          <input id="holder-name" type="text" placeholder="Optional: Your Name (in-memory only)" aria-label="Account holder name" />
+          <input id="holder-ref" type="text" placeholder="Optional: Account / PNR / Postcode" aria-label="Account reference" />
+        </div>
+        <div class="actions" style="margin-top:0;">
+          <button id="export-ics-btn" class="btn btn-secondary" type="button">Download Offline .ics Alerts</button>
+          <button id="export-bundle-btn" class="btn btn-secondary" type="button">Export drafts (.txt)</button>
+        </div>
+      </div>
+
+      <div id="filter-bar" class="filter-bar"></div>
+      <div id="findings-list"></div>
+
+      <div class="panel">
+        <h3 style="margin-top:0;">6-Digit Bacs Service User Number (SUN) Ledger</h3>
+        <div id="bacs-sun-table" style="overflow-x:auto;"></div>
+      </div>
+
+      <div id="audit-ledger" class="grid-2 panel"></div>
+
+      <div class="grid-2">
+        <div class="panel" style="margin-top:0;">
+          <h3 style="margin-top:0;">Shareable estimate</h3>
+          <p class="muted">Zero merchant names, zero account numbers, zero sort codes. Updates live as you keep/dismiss leaks.</p>
+          <div class="actions">
+            <button id="preview-og-btn" class="btn btn-ghost" type="button">Preview 1200×630</button>
+            <button id="preview-vertical-btn" class="btn btn-ghost" type="button">Preview 1080×1350</button>
+            <button id="download-receipt-og" class="btn btn-secondary" type="button">Download PNG (1200×630)</button>
+            <button id="download-receipt-vertical" class="btn btn-secondary" type="button">Download PNG (1080×1350)</button>
+          </div>
+          <canvas id="receipt-canvas" width="1200" height="630"></canvas>
+        </div>
+
+      </div>
+    </section>
+    <section id="process"><small>UNDER THE HOOD &nbsp; / &nbsp; ON YOUR DEVICE</small>
+    <img src="flow.svg" alt="Files to sandbox, balance checks, pattern detection and local exports">
+    <p>Use CSV for best results. Scans and some compressed PDFs are unsupported. No account required. Reset to clear this page. Downloads stay on your device.</p></section>
+  </main>
+  <iframe id="parser-sandbox" src="./sandbox.html" sandbox="allow-scripts"></iframe>
+  <script src="./dist/app.js"></script>
+</body>
+</html>

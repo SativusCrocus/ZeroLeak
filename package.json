@@ -1,0 +1,23 @@
+{
+  "name": "zeroleak",
+  "version": "1.0.0",
+  "description": "Zero-login, 100% client-side consumer bank/card statement auditor and statutory exit/reclaim action compiler",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "build:bundle": "esbuild src/engine/sandbox-entry.ts --bundle --format=iife --global-name=ZeroLeakEngine --outfile=web/dist/sandbox-engine.js && esbuild web/app.ts --bundle --format=iife --outfile=web/dist/app.js",
+    "build": "npm run typecheck && npm run build:bundle"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "esbuild": "^0.21.5",
+    "typescript": "^5.5.4",
+    "vitest": "^2.0.5"
+  },
+  "optionalDependencies": {
+    "pdfjs-dist": "^4.4.168"
+  }
+}

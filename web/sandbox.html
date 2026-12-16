@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>ZeroLeak Airplane-Mode Parser Sandbox</title>
+  <!-- HARD AIRPLANE-MODE LOCK: Zero network egress (connect-src 'none') -->
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; script-src 'self'; connect-src 'none'; img-src 'none'; style-src 'none'; font-src 'none'; form-action 'none';"
+  />
+</head>
+<body>
+  <!-- Executes compiled TypeScript/WASM reconciler + Bill-Diff engine with 0 KB network egress -->
+  <script src="./dist/sandbox-engine.js"></script>
+</body>
+</html>

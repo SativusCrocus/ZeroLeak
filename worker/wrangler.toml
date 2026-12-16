@@ -1,0 +1,16 @@
+name = "zeroleak-reminders-worker"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "zeroleak-reminders"
+database_id = "00000000-0000-0000-0000-000000000000"
+
+[triggers]
+# Run quarterly renewal reminder check on the 1st of every month at 09:00 UTC
+crons = ["0 9 1 * *"]
+
+[vars]
+APP_ORIGIN = "https://zeroleak.app"
+PADDLE_ENVIRONMENT = "production"

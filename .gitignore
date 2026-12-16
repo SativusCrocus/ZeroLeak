@@ -5,3 +5,4 @@ target/
 *.csv
 *.pdf
 .DS_Store
+public/
