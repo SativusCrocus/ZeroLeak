@@ -1,16 +1,17 @@
-# ∅ ZeroLeak
+# Ø ZeroLeak
 
-**Find the costs that slip by.** Review recurring payments, compare price changes and prepare your next step in a private browser session.
+**Same bill. New price?** Review recurring payments, compare price changes and prepare your next step in a private browser session.
 
-[Watch the 29-second walkthrough](web/tour.mp4) · [Run locally](#run-locally) · [Data handling](#data-handling)
+[Watch the 45-second walkthrough](web/tour.mp4) · [Run locally](#run-locally) · [Data handling](#data-handling)
 
 ![ZeroLeak statement workspace](preview.jpg)
 
 ## Try a statement in three steps
 
-1. Choose **Try a sample** to explore 33 synthetic rows. The example flags seven items with a combined annual estimate of £640. One row is quarantined.
-2. Check the reconciliation strip, then filter **Loyalty Hikes**. Compare the previous charge with the latest one. Use **Mark Intentional** to remove an item from the estimate.
-3. Review drafts and download renewal reminders, a text bundle or a shareable PNG. Check details before sharing or sending anything.
+1. Choose **Try the sample** to explore 33 synthetic rows. The example flags seven items with a combined annual estimate of £640. One row is quarantined.
+2. Check the reconciliation strip, then filter **Price rises**. Broadband went from £33 to £54 a month. If that £21 increase lasts a year, it costs an extra £252.
+3. If the change was intentional, choose **Exclude from estimate**. The total drops to £388. Choose **Include in estimate** to reverse it.
+4. Open **Personalise drafts & export reminders** to save reminders or a text bundle. Check details before sharing or sending anything.
 
 ## How the audit works
 

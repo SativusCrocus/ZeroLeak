@@ -208,31 +208,39 @@
 </head>
 <body>
   <main class="container">
-    <nav><b><i>∅</i> ZeroLeak</b><a href="tour.mp4">Watch tour ↗</a><a href="#process">How it works</a><span id="airplane-status"></span><button id="reset-btn" class="btn btn-ghost">Reset session</button></nav>
+    <nav><b><i aria-hidden="true">Ø</i>ZeroLeak</b><a href="#process">How it works</a><a href="tour.mp4">▷ &nbsp; Watch tour</a><span id="airplane-status"></span><button id="reset-btn" class="btn btn-ghost">Start over</button></nav>
     <p role="alert" id="error"></p>
     <div id="intro">
-    <div class="hero"><div class="copy">
-    <small>01 &nbsp; / &nbsp; PRIVATE STATEMENT REVIEW</small>
-    <h1>Find the costs<br>that <em>slip by.</em></h1>
-    <p>Spot recurring payments, price rises and possible duplicates. Review each charge before you act.</p>
+      <section class="hero" id="dropzone">
+        <div class="copy">
+          <small>PERSONAL FINANCE &nbsp; / &nbsp; STATEMENT REVIEW</small>
+          <h1>Same bill.<br><em>New price?</em></h1>
+          <p>Find price rises, repeated charges and subscriptions hiding in your bank statements. See what each change costs over a year.</p>
+          <div class="drop-actions">
+            <input id="file-input" type="file" accept=".csv,.pdf,.txt" multiple hidden>
+            <button id="choose" class="btn btn-primary">Choose statements &nbsp; ↑</button>
+            <button id="demo-btn" class="btn btn-secondary">Try the sample &nbsp; →</button>
+          </div>
+          <div class="hint">Or drop CSV or text PDF files here · 10 MB total</div>
+          <details class="paste-details">
+            <summary>Paste statement rows</summary>
+            <textarea maxlength="1000000" aria-label="Statement rows" id="paste-input" placeholder="Paste CSV or copied transaction rows"></textarea>
+            <button id="parse-paste-btn" class="btn btn-primary">Review rows</button>
+          </details>
+        </div>
+        <aside class="print">
+          <div class="slip">
+            <div class="line"><b>Ø &nbsp; ZeroLeak</b><span>SAMPLE &nbsp; 01</span></div>
+            <h2>Home broadband</h2>
+            <div class="months"><span>SEP <b>£33</b></span><span>OCT <b>£33</b></span><span>NOV <b>£54</b></span><span>DEC <b>£54</b></span></div>
+            <div class="line"><span>Monthly rise</span><b>+ £21</b></div>
+            <div class="line"><span>If it lasts a year</span><strong>£252</strong></div>
+            <div class="barcode"></div>
+          </div>
+          <span class="seal">×12</span>
+        </aside>
+      </section>
     </div>
-    <section id="dropzone" class="dropzone">
-      <svg width="56" height="56" viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="4" width="33" height="44" rx="6"/><path d="M16 16h17M16 23h12M16 30h7"/><circle cx="39" cy="38" r="14" fill="#143132"/><path d="M39 45V31m-6 6 6-6 6 6"/></svg>
-      <h2>Drop statements here</h2>
-      CSV or text PDF · 10 MB total
-      <div class="drop-actions">      <div class="drop-actions">
-        <input id="file-input" type="file" accept=".csv,.pdf,.txt" multiple hidden>
-        <button id="choose" class="btn btn-primary">Choose files ↑</button>
-        <button id="demo-btn" class="btn btn-secondary">Try a sample →</button>
-      </div>
-      <details class="paste-details">
-        <summary class="muted" style="cursor:pointer;">Or paste raw CSV / copied PDF statement lines</summary>
-        <textarea maxlength="1000000" aria-label="Statement rows" id="paste-input" placeholder="Paste CSV or bank PDF statement lines here..."></textarea>
-        <button id="parse-paste-btn" class="btn btn-secondary" type="button" style="margin-top:8px;">Audit Pasted Text Offline</button>
-      </details>
-    </section>
-
-    </div></div>
     <section id="results-section" hidden>
       <h2 id="source"></h2>
       <p>Estimates may overlap. Check the original charges, dates and terms before using any draft. External links open outside ZeroLeak.</p>
@@ -248,31 +256,31 @@
           <div class="kpi-sub">Annualised amount</div>
         </div>
         <div class="kpi">
-          <div class="kpi-label">Bacs SUNs Tracked</div>
+          <div class="kpi-label">Direct debit IDs</div>
           <div class="kpi-val" id="kpi-suns">0</div>
           <div class="kpi-sub">6-digit DD originators</div>
         </div>
         <div class="kpi">
-          <div class="kpi-label">Offline Parse Latency</div>
+          <div class="kpi-label">Processing time</div>
           <div class="kpi-val" id="kpi-speed">0.0 ms</div>
-          <div class="kpi-sub">0 KB uploaded to server</div>
+          <div class="kpi-sub">In this browser</div>
         </div>
       </div>
 
       <div id="files-strip" class="files-strip"></div>
 
-      <div class="toolbar">
+      <details class="exports"><summary>Personalise drafts &amp; export reminders</summary><div class="toolbar">
         <div class="toolbar-inputs">
           <input id="holder-name" type="text" placeholder="Optional: Your Name (in-memory only)" aria-label="Account holder name" />
           <input id="holder-ref" type="text" placeholder="Optional: Account / PNR / Postcode" aria-label="Account reference" />
         </div>
         <div class="actions" style="margin-top:0;">
-          <button id="export-ics-btn" class="btn btn-secondary" type="button">Download Offline .ics Alerts</button>
+          <button id="export-ics-btn" class="btn btn-secondary" type="button">Export reminders (.ics)</button>
           <button id="export-bundle-btn" class="btn btn-secondary" type="button">Export drafts (.txt)</button>
         </div>
       </div>
 
-      <div id="filter-bar" class="filter-bar"></div>
+      </details><div id="filter-bar" class="filter-bar"></div>
       <div id="findings-list"></div>
 
       <div class="panel">
@@ -297,7 +305,7 @@
 
       </div>
     </section>
-    <section id="process"><small>UNDER THE HOOD &nbsp; / &nbsp; ON YOUR DEVICE</small>
+    <section id="process"><small>HOW IT WORKS &nbsp; / &nbsp; YOUR FILES STAY IN THIS BROWSER</small>
     <img src="flow.svg" alt="Files to sandbox, balance checks, pattern detection and local exports">
     <p>Use CSV for best results. Scans and some compressed PDFs are unsupported. No account required. Reset to clear this page. Downloads stay on your device.</p></section>
   </main>

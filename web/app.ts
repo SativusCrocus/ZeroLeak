@@ -127,11 +127,20 @@ function renderFindingCard(
   const locked = !isFindingUnlocked(audit, finding);
   const amountStr = formatPence(finding.annualizedSavingsPence, finding.currency);
   const g = finding.guardrail;
+  const comparison = finding.category === 'LOYALTY_TAX_HIKE' &&
+    finding.previousChargePence !== null && finding.deltaPence !== null
+    ? `<div class="comparison">
+      <div>Previous<b>${formatPence(finding.previousChargePence, finding.currency)}</b></div>
+      <div>Latest<b>${formatPence(finding.latestChargePence, finding.currency)}</b></div>
+      <div>Increase<b>+${formatPence(finding.deltaPence, finding.currency)}</b></div>
+      <div>Annual estimate<b>${amountStr}</b></div>
+    </div><p>Check whether a discount ended or your plan changed. The estimate assumes the increase continues.</p>`
+    : `<p class="evidence">${escapeHtml(finding.evidenceSummary)}</p>`;
   const rankLabel = 'Finding ' + (rankIndex + 1);
   const personalizedBody = personalizeText(g.scriptBody);
   const personalizedUri = personalizeActionUri(g.primaryActionUri, g.scriptBody);
   const safetyHtml = g.safetyWarning
-    ? `<div class="warning-box"><strong>Guardrail:</strong> ${escapeHtml(g.safetyWarning)}</div>`
+    ? `<div class="warning-box"><strong>Check first:</strong> ${escapeHtml(g.safetyWarning)}</div>`
     : '';
   const adrHtml =
     g.adrScheme && g.adrClockWeeks
@@ -145,13 +154,13 @@ function renderFindingCard(
     <article class="card ${isDismissed ? 'card-dismissed' : ''}">
       <div class="card-head">
         <div class="head-left">
-          <span class="badge badge-free">${escapeHtml(rankLabel)} · ${escapeHtml(g.type)}</span>
+          <span class="badge badge-free">${escapeHtml(rankLabel)}</span>
           <span class="badge badge-cadence">${escapeHtml(finding.cadence)}</span>
         </div>
         <span class="amount">${isDismissed ? 'KEPT · ' : ''}${escapeHtml(amountStr)}/yr</span>
       </div>
       <h3>${escapeHtml(finding.displayLabel)}</h3>
-      <p class="evidence">${escapeHtml(finding.evidenceSummary)}</p>
+      ${comparison}
       <div class="chips">
         <span class="chip">${escapeHtml(g.statutoryCitation)}</span>
         ${adrHtml}
@@ -169,7 +178,7 @@ function renderFindingCard(
         }
         <button class="btn btn-ghost" data-copy-script="${escapeHtml(finding.id)}">Copy Script</button>
         <button class="btn btn-ghost" data-toggle-dismiss="${escapeHtml(finding.id)}">
-          ${isDismissed ? 'Restore Leak' : 'Mark Intentional (Keep)'}
+          ${isDismissed ? 'Include in estimate' : 'Exclude from estimate'}
         </button>
       </div>
       <details class="script-details">
@@ -223,7 +232,7 @@ function renderAuditResult(audit: AuditResult): void {
   }
   const filterDefs: Array<{ key: 'ALL' | LeakCategory; label: string }> = [
     { key: 'ALL', label: `All (${audit.findings.length})` },
-    { key: 'LOYALTY_TAX_HIKE', label: `Loyalty Hikes (${counts.get('LOYALTY_TAX_HIKE') ?? 0})` },
+    { key: 'LOYALTY_TAX_HIKE', label: `Price rises (${counts.get('LOYALTY_TAX_HIKE') ?? 0})` },
     { key: 'RECURRING_SUBSCRIPTION', label: `Subscriptions (${counts.get('RECURRING_SUBSCRIPTION') ?? 0})` },
     { key: 'UNAUTHORIZED_OR_DUPLICATE_DEBIT', label: `Duplicate DDs (${counts.get('UNAUTHORIZED_OR_DUPLICATE_DEBIT') ?? 0})` },
     { key: 'INSURANCE_MONTHLY_APR_DRAG', label: `Essential APR Drag (${counts.get('INSURANCE_MONTHLY_APR_DRAG') ?? 0})` },
@@ -432,7 +441,7 @@ function boot(): void {
     const txt = unlocked
       .map(
         (f, i) =>
-          `==================================================\n[${i + 1}] ${f.displayLabel} (${formatPence(f.annualizedSavingsPence, f.currency)}/yr)\nGuardrail: ${f.guardrail.type}\nCitation: ${f.guardrail.statutoryCitation}\nAction URI: ${personalizeActionUri(f.guardrail.primaryActionUri, f.guardrail.scriptBody)}\n--------------------------------------------------\n${personalizeText(f.guardrail.scriptBody)}\n`,
+          `==================================================\n[${i + 1}] ${f.displayLabel} (${formatPence(f.annualizedSavingsPence, f.currency)}/yr)\nCheck first: ${f.guardrail.type}\nCitation: ${f.guardrail.statutoryCitation}\nAction URI: ${personalizeActionUri(f.guardrail.primaryActionUri, f.guardrail.scriptBody)}\n--------------------------------------------------\n${personalizeText(f.guardrail.scriptBody)}\n`,
       )
       .join('\n');
     downloadBlob(txt, 'zeroleak-statutory-notices.txt', 'text/plain;charset=utf-8');

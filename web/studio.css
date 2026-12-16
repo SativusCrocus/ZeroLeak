@@ -1,35 +1,69 @@
-html:root{--bg:#09191b;--surface:#102528;--surface-2:#193538;--text:#f5f7ec;--muted:#b1c5c1;--border:#315052;--emerald:#cbfa76}
-html body{font:16px/1.55 Arial,sans-serif;overflow-wrap:anywhere}
-main.container{max-width:1150px;padding-top:0}
-nav,nav b,.hero{display:flex;align-items:center}
-nav{gap:24px;border-bottom:1px solid var(--border);padding:21px 0;font-size:14px}
-nav b{margin-right:auto;letter-spacing:-1px;font-size:25px;gap:10px}
-nav i{font:32px/36px Arial;text-align:center;width:36px;background:var(--emerald);border-radius:12px;color:var(--bg)}
-nav a{color:inherit;text-decoration:none}
-nav a:hover{text-decoration:underline}
+html:root{--bg:#f7f6ef;--surface:white;--surface-2:#f1f3fc;--text:#12182b;--muted:#53586a;--border:#ced0da;--emerald:#263fd6;--sky:#5866cd}
+html body{font:16px/1.5 Arial,sans-serif;color:var(--text);overflow-wrap:anywhere;background:var(--bg)}
+main.container{max-width:1230px;padding:0 4% 44px}
+nav,nav b,.hero,.line,.months{display:flex;align-items:center;justify-content:space-between}
+nav{gap:28px;border-bottom:1px solid #202541;padding:18px 0;font-size:14px}
+nav b{margin-right:auto;letter-spacing:-1.4px;font-size:28px;gap:9px}
+nav i{font:bold 35px/40px Arial;text-align:center;width:40px;background:var(--emerald);border-radius:50%;color:white}
+nav a,summary{color:var(--text);text-decoration:none;cursor:pointer;font-weight:600}
+nav a:hover,summary:hover{color:var(--emerald)}
 nav #airplane-status,small{background:none;border:none;font:12px monospace;color:var(--emerald);letter-spacing:1px}
-.hero{justify-content:space-between;gap:30px;padding:68px 0 85px;background:url(wave.svg) bottom left/70% 46% no-repeat}
-.copy{padding-bottom:45px}
-.copy h1{font:500 clamp(48px,6.6vw,88px)/1 Arial;letter-spacing:-.066em;margin:26px 0}
-em{font:italic 1.07em Georgia;color:var(--emerald)}
-.copy p{color:#c2d1ce;font-size:19px;max-width:450px}
-section#dropzone{width:43%;background:#102729;border:1px dashed #759890;padding:45px 20px;border-radius:26px;box-shadow:0 18px 60px #0003;color:#bad0cb}
-#dropzone.dragover{border-color:var(--emerald)}
-#dropzone svg{color:var(--emerald)}
-#dropzone h2{color:white;font-size:27px;letter-spacing:-1px;margin:10px 0 3px}
-#dropzone details{text-align:center;font-size:14px;margin-top:22px}
-#dropzone .drop-actions{margin-top:26px}
-main .btn{border-radius:12px;padding:12px 16px;transition:transform .2s}
-.btn:hover{transform:translateY(-2px)}
-#process{border-top:1px solid var(--border);padding-top:26px}
-#process img{display:block;width:100%;margin:15px 0}
+body:has(#intro:not([hidden])) #reset-btn{display:none}
+.hero{gap:5%;padding:34px 0 50px}
+.hero.dragover{outline:3px dashed var(--emerald)}
+.copy{flex:1}
+.copy h1{font:600 clamp(54px,7.6vw,105px)/.97 Arial;letter-spacing:-.085em;margin:32px 0 22px}
+em{font:italic 1.04em Georgia,serif;color:var(--emerald);letter-spacing:-.068em}
+.copy p{color:#42475b;font-size:19px;max-width:458px}
+.copy .drop-actions{justify-content:flex-start;margin:30px 0 13px}
+main .btn{border-radius:7px;padding:13px 17px;transition:transform .2s;font:600 15px Arial;cursor:pointer}
+main .btn:hover{transform:translateY(-2px);background:#e0e4ff;color:#152699}
+main .btn-primary,main .filter-pill.active{background:var(--emerald);color:white}
+main .btn-secondary,main .btn-ghost{border:1px solid var(--border);color:var(--text);background:white}
+.hint,.paste-details{font-size:13px;color:var(--muted)}
+main .paste-details textarea,main input,main pre{background:white;color:var(--text)}
+.print{width:46%;min-height:495px;position:relative;display:grid;place-items:center;background:#263edf;overflow:hidden;isolation:isolate}
+.print:before,.print:after{content:"";position:absolute;inset:-42%;background:repeating-radial-gradient(ellipse at 12% 50%,transparent 0 7px,#c2caff66 8px,transparent 9px);transform:rotate(-28deg);z-index:-1}
+.print:after{transform:rotate(149deg)}
+.slip{width:65%;padding:32px 6%;font:14px monospace;transform:rotate(-7deg);background:linear-gradient(105deg,#fff 30%,#efeee8 65%,#fff);box-shadow:10px 18px 27px #08135e6b}
+.slip:before,.slip:after{content:"";position:absolute;left:0;right:0;height:8px;top:-7px;background:linear-gradient(135deg,transparent 50%,white 50%) 0 0/12px 12px,linear-gradient(225deg,transparent 50%,white 50%) 0 0/12px 12px}
+.slip:after{top:auto;bottom:-7px;transform:rotate(180deg)}
+.slip h2{letter-spacing:-1px;font:600 23px Arial;margin:25px 0 16px}
+.months{border-bottom:1px dashed;padding:0 0 20px;margin-bottom:16px}
+.months span{text-align:center;font-size:12px}
+.months b{display:block;font-size:20px;margin-top:8px}
+.months span:nth-child(n+3) b{background:#ffdfb9}
+.line strong{font:italic 52px Georgia;letter-spacing:-3px;color:var(--emerald)}
+.barcode{height:26px;margin-top:18px;background:repeating-linear-gradient(90deg,#171929 0 2px,transparent 2px 4px,#171929 4px 5px,transparent 5px 8px,#171929 8px 12px,transparent 12px 15px)}
+.seal{position:absolute;right:6%;top:10%;background:#ff7046;border-radius:50%;width:90px;text-align:center;font:bold 36px/90px Arial;letter-spacing:-3px;transform:rotate(14deg);box-shadow:0 5px 8px #1112}
+#process{border-top:1px solid var(--text);padding-top:24px}
+#process img{display:block;width:100%;margin:14px 0}
 #process p{color:var(--muted);font-size:14px}
-#error{color:#ffd899}
-#results-section{padding-bottom:48px}
-main .card,main .panel,main .kpi{background:#102729;border-radius:18px;min-width:0}
-main .kpi-val,main .amount{color:var(--emerald)}
+#error,main .warning-box{color:#87320c}
+#source{font:italic 44px Georgia;margin:20px 0 0;letter-spacing:-2px}
+#results-section{padding-bottom:38px}
+#results-section>p{margin:4px 0 12px;color:var(--muted)}
+main .kpi-grid{gap:1px;margin-top:14px;background:var(--border);border:1px solid var(--border)}
+main .kpi{border:none;border-radius:0;min-width:0}
+main .kpi-val,main .amount,main .badge,main .chip,main .script-details summary{color:var(--emerald)}
+main .kpi:first-child{background:var(--emerald)}
+main .kpi:first-child>*{color:white}
+main .card,main .panel{border-radius:6px;min-width:0;background:white;padding:24px}
+main .card h3{font:600 28px Arial;letter-spacing:-1px;margin:12px 0}
+main .file-pill,main .evidence,main .toolbar input,main .badge-cadence{color:var(--muted)}
+main .badge-free{background:#e9edff}
+main .card-head,main .toolbar-inputs{flex-wrap:wrap}
 main .grid-2:last-child{display:block}
 main pre{white-space:pre-wrap}
-main .card-head,main .toolbar-inputs{flex-wrap:wrap}
-@media(max-width:800px){nav{gap:8px;flex-wrap:wrap}nav a{display:none}nav #airplane-status{order:3;width:100%}.hero{display:block;padding:24px 0;background:none}.copy{padding-bottom:10px}.copy p{font-size:16px}section#dropzone{width:100%;padding:24px 10px}main .grid-2,main .kpi-grid{grid-template-columns:1fr}main input{max-width:100%}#process img{min-width:660px}#process{overflow:auto}}
-@media(max-width:800px){nav a[href="tour.mp4"]{display:block;order:4}nav #airplane-status{width:auto;margin-right:auto}}
+.exports{margin:12px 0;font-size:14px}
+.comparison{display:grid;grid-template-columns:repeat(4,1fr);background:#f3f4fc}
+.comparison div{padding:14px;font-size:14px}
+.comparison b{display:block;font-size:25px;letter-spacing:-1px}
+.comparison div:last-child{background:#ffdec7}
+@media(max-width:950px){.slip{width:80%}.seal{right:2%;top:6%}.print{min-height:455px}}
+@media(max-width:800px){nav{gap:10px;flex-wrap:wrap}nav a[href="#process"]{display:none}nav #airplane-status{order:3;width:100%;padding:0}nav b{font-size:23px}.hero{display:block;padding:14px 0 25px}.copy h1{font-size:clamp(56px,16vw,88px);margin:20px 0}.copy p{font-size:17px}.copy .drop-actions{margin-top:22px}main .btn{font-size:14px;padding:12px}.print{width:100%;min-height:400px;margin-top:25px}.slip{max-width:335px;font-size:12px;padding:24px 6%}.seal{font-size:26px;width:66px;line-height:66px}.line strong{font-size:40px}main .grid-2{grid-template-columns:1fr}main .kpi-grid,.comparison{grid-template-columns:1fr 1fr}main .kpi-val{font-size:17px}main input{max-width:100%}#process img{min-width:660px}#process{overflow:auto}main .card{padding:14px}}
+main .script-details pre,main .toolbar input,main .paste-details textarea{background:#f3f4fc;color:var(--text)}
+main .card-dismissed{opacity:1;background:#edeee9}
+main .card-dismissed .amount{color:#464b5d}
+main .toolbar input{min-width:0;width:220px}
+main .btn-ghost:hover{border-color:var(--emerald)}
