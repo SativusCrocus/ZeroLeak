@@ -104,7 +104,7 @@ export function resolveBroadbandAdr(merchantCanonical: string): {
  * 3. UK Mobile routes to Ofcom Text-to-Switch `sms:65075?body=PAC`.
  * 4. UK Broadband routes to Ofcom GC C1 / OTS + 6-week ADR clock (`CISAS` / `Communications Ombudsman`).
  * 5. EU online subscriptions route to Directive (EU) 2023/2673 Art. 11a withdrawal button.
- * 6. Unauthorized / duplicate Direct Debits generate a Bacs Direct Debit Guarantee Indemnity script.
+ * 6. Matching debits prompt an enquiry only, regardless of payment scheme.
  * 7. All notices launch from the user's own email (`mailto:`) or native SMS so the user remains legal principal.
  */
 export function classifyActionGuardrail(input: GuardrailInput): ActionGuardrail {
@@ -117,46 +117,30 @@ export function classifyActionGuardrail(input: GuardrailInput): ActionGuardrail 
   const sunClause = input.bacsSun ? ` (Bacs SUN: ${input.bacsSun})` : '';
   const latestDate = input.transactionDates[input.transactionDates.length - 1] ?? 'recent billing date';
 
-  // 1. Unauthorized or Duplicate Direct Debit -> Bacs Direct Debit Guarantee Indemnity Script
-  // (Checked before generic subscription rules; still respects essential-account warning if applicable)
+  // Matching statement entries cannot establish an error or authorisation status.
   if (input.category === 'UNAUTHORIZED_OR_DUPLICATE_DEBIT') {
-    const essentialClass = detectEssentialAccountClass(m);
     const scriptBody = [
-      `BACS DIRECT DEBIT GUARANTEE — IMMEDIATE INDEMNITY CLAIM`,
-      ``,
-      `To: My Bank's Direct Debit Indemnity Team`,
-      `Originator: ${input.displayLabel}${sunClause}`,
-      `Disputed Debit Amount: ${latestFormatted}`,
-      `Date of Disputed Debit: ${latestDate}`,
-      ``,
-      `Under the Bacs Direct Debit Guarantee, if an error is made in the payment of my Direct Debit by the organisation or my bank/building society, I am entitled to a full and immediate refund of the amount paid from my bank or building society.`,
-      ``,
-      `Please process an immediate Direct Debit Indemnity Claim refund of ${latestFormatted} for the duplicate/unauthorised debit referenced above${input.bacsSun ? ` (Service User Number ${input.bacsSun})` : ''}.`,
-      essentialClass !== 'NONE'
-        ? `NOTE: Do NOT cancel the underlying ${essentialClass} Direct Debit mandate while the account remains active — refund only the duplicate/erroneous debit.`
-        : `Please also confirm whether the Direct Debit mandate should be cancelled after the indemnity refund is credited.`,
-      ``,
-      `Sent directly by account holder (legal principal).`,
+      'Hello,',
+      '',
+      `I see two payments of ${latestFormatted} each to ${input.displayLabel} on ${input.transactionDates.join(' and ')}.`,
+      'Could you confirm what each payment covered and provide the invoice or reference for each?',
+      'I would like to check whether they relate to separate purchases or billing periods.',
+      '',
+      'Thank you,',
+      '[INSERT NAME]',
     ].join('\n');
 
     return {
-      type: 'BACS_DD_GUARANTEE_INDEMNITY',
-      essentialClass,
-      allowRawDirectDebitCancel: essentialClass === 'NONE',
-      statutoryCitation: 'Bacs Direct Debit Guarantee (Immediate Full Refund Indemnity)',
+      type: 'PAYMENT_ENQUIRY',
+      essentialClass: detectEssentialAccountClass(m),
+      allowRawDirectDebitCancel: false,
+      statutoryCitation: 'Possible duplicate',
       adrScheme: null,
       adrClockWeeks: null,
-      primaryActionLabel: 'Draft Bacs Indemnity Claim (Email Bank)',
-      primaryActionUri: encodeMailto(
-        '',
-        `Bacs Direct Debit Guarantee Indemnity Claim — ${input.displayLabel} (${latestFormatted})`,
-        scriptBody,
-      ),
+      primaryActionLabel: 'Draft a payment enquiry',
+      primaryActionUri: encodeMailto('', `Payment enquiry — ${input.displayLabel}`, scriptBody),
       scriptBody,
-      safetyWarning:
-        essentialClass !== 'NONE'
-          ? `Essential ${essentialClass} account detected: request a Bacs Indemnity refund for the duplicate debit only; do NOT cancel the active mandate.`
-          : null,
+      safetyWarning: 'Both payments may be valid. Check your invoices or ask the provider what each payment covered before taking further action.',
     };
   }
 

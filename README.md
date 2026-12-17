@@ -13,6 +13,10 @@
 3. If the change was intentional, choose **Exclude from estimate**. The total drops to £388. Choose **Include in estimate** to reverse it.
 4. Open **Personalise drafts & export reminders** to save reminders or a text bundle. Check details before sharing or sending anything.
 
+### Possible duplicates
+
+Two equal direct debits to the same merchant within five days can cover separate purchases. ZeroLeak flags the pair for review and counts one payment in the estimate. The draft asks for both references. It makes no refund or cancellation request. SEPA direct debits stay separate from the Bacs ledger. Exclude valid pairs to remove them from the estimate and draft export.
+
 ## How the audit works
 
 ![Animated path from statement text through the sandbox to local exports](web/flow.svg)

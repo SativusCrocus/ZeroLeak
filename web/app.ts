@@ -157,7 +157,7 @@ function renderFindingCard(
           <span class="badge badge-free">${escapeHtml(rankLabel)}</span>
           <span class="badge badge-cadence">${escapeHtml(finding.cadence)}</span>
         </div>
-        <span class="amount">${isDismissed ? 'KEPT · ' : ''}${escapeHtml(amountStr)}/yr</span>
+        <span class="amount">${isDismissed ? 'KEPT · ' : ''}${escapeHtml(amountStr)}${g.type === 'PAYMENT_ENQUIRY' ? ' to check' : '/yr'}</span>
       </div>
       <h3>${escapeHtml(finding.displayLabel)}</h3>
       ${comparison}
@@ -234,7 +234,7 @@ function renderAuditResult(audit: AuditResult): void {
     { key: 'ALL', label: `All (${audit.findings.length})` },
     { key: 'LOYALTY_TAX_HIKE', label: `Price rises (${counts.get('LOYALTY_TAX_HIKE') ?? 0})` },
     { key: 'RECURRING_SUBSCRIPTION', label: `Subscriptions (${counts.get('RECURRING_SUBSCRIPTION') ?? 0})` },
-    { key: 'UNAUTHORIZED_OR_DUPLICATE_DEBIT', label: `Duplicate DDs (${counts.get('UNAUTHORIZED_OR_DUPLICATE_DEBIT') ?? 0})` },
+    { key: 'UNAUTHORIZED_OR_DUPLICATE_DEBIT', label: `Possible duplicates (${counts.get('UNAUTHORIZED_OR_DUPLICATE_DEBIT') ?? 0})` },
     { key: 'INSURANCE_MONTHLY_APR_DRAG', label: `Essential APR Drag (${counts.get('INSURANCE_MONTHLY_APR_DRAG') ?? 0})` },
     { key: 'UK261_AIRLINE_RECLAIM', label: `UK261 (${counts.get('UK261_AIRLINE_RECLAIM') ?? 0})` },
     { key: 'RAIL_DELAY_REPAY', label: `Rail Delay (${counts.get('RAIL_DELAY_REPAY') ?? 0})` },
@@ -441,10 +441,10 @@ function boot(): void {
     const txt = unlocked
       .map(
         (f, i) =>
-          `==================================================\n[${i + 1}] ${f.displayLabel} (${formatPence(f.annualizedSavingsPence, f.currency)}/yr)\nCheck first: ${f.guardrail.type}\nCitation: ${f.guardrail.statutoryCitation}\nAction URI: ${personalizeActionUri(f.guardrail.primaryActionUri, f.guardrail.scriptBody)}\n--------------------------------------------------\n${personalizeText(f.guardrail.scriptBody)}\n`,
+          `==================================================\n[${i + 1}] ${f.displayLabel} (${formatPence(f.annualizedSavingsPence, f.currency)}${f.guardrail.type === 'PAYMENT_ENQUIRY' ? ' to check' : '/yr'})\nCheck first: ${f.guardrail.type}\nReview: ${f.guardrail.statutoryCitation}\nAction URI: ${personalizeActionUri(f.guardrail.primaryActionUri, f.guardrail.scriptBody)}\n--------------------------------------------------\n${personalizeText(f.guardrail.scriptBody)}\n`,
       )
       .join('\n');
-    downloadBlob(txt, 'zeroleak-statutory-notices.txt', 'text/plain;charset=utf-8');
+    downloadBlob(txt, 'zeroleak-drafts.txt', 'text/plain;charset=utf-8');
   });
 
   // Receipt preview format toggles & downloads

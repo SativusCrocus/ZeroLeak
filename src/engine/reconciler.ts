@@ -100,10 +100,13 @@ export function formatPence(pence: Pence, currency: CurrencyCode = 'GBP'): strin
   return `${sign}${symbol}${major.toLocaleString('en-GB')}.${minor.toString().padStart(2, '0')}`;
 }
 
+const SEPA_DEBIT = /\b(?:SEPA[\s_-]*(?:(?:CORE|B2B)[\s_-]*)?(?:DD|DIRECT[\s_-]*DEBIT)|SDD)\b/i;
+
 /**
  * Extracts a 6-digit Bacs Service User Number (SUN) from statement memos.
  */
 export function extractBacsSun(text: string): string | null {
+  if (SEPA_DEBIT.test(text)) return null;
   const match = text.match(/\b(?:SUN|BACS|DD\s*REF|ORIGINATOR|DD)[\s:#-]*(\d{6})\b/i);
   return match?.[1] ?? null;
 }
@@ -173,8 +176,8 @@ export function canonicalizeMerchant(description: string): string {
 
 export function inferPaymentRail(typeField: string, description: string, bacsSun: string | null): PaymentRail {
   const combined = `${typeField} ${description}`.toUpperCase();
+  if (SEPA_DEBIT.test(combined)) return 'SEPA_DD';
   if (bacsSun || /\b(DIRECT DEBIT|DDR|DD|BACS)\b/.test(combined)) return 'DIRECT_DEBIT';
-  if (/\b(SEPA\s*DD|SEPA DIRECT DEBIT|SDD)\b/.test(combined)) return 'SEPA_DD';
   if (/\b(STANDING ORDER|SO)\b/.test(combined)) return 'STANDING_ORDER';
   if (/\b(FASTER PAYMENT|FPO|FPI|FPS|BGC)\b/.test(combined)) return 'FASTER_PAYMENT';
   if (/\b(CARD|DEB|VIS|MASTERCARD|CONTACTLESS|POS|APPLE PAY)\b/.test(combined)) return 'CARD';
@@ -844,6 +847,7 @@ export function generateRenewalIcs(findings: LeakFinding[], year = new Date().ge
   const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
 
   for (const f of findings) {
+    if (f.guardrail.type === 'PAYMENT_ENQUIRY') continue;
     const monthStr = String(f.renewalMonth).padStart(2, '0');
     const dtStart = `${year}${monthStr}01`;
     const dtEnd = `${year}${monthStr}02`;

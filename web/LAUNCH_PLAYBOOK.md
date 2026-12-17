@@ -1,7 +1,7 @@
 # ZeroLeak Launch Playbook (UK & EU Consumer FinOps)
 
 ## 1. Core Positioning & Trust Hook
-- **One-liner:** *"Drop your UK/EU bank CSV or PDF statement in Airplane Mode -> compile 1-click Ofcom switch, Bacs Indemnity, EU Art. 11a, or UK261 notices in <10 seconds. Zero logins. 0 KB uploaded."*
+- **One-liner:** *"Drop your UK/EU bank CSV or PDF statement in Airplane Mode -> compile 1-click Ofcom switch, payment enquiries, EU Art. 11a, or UK261 notices in <10 seconds. Zero logins. 0 KB uploaded."*
 - **Killer Proof Asset:** A 15-second screen recording showing:
   1. Opening `zeroleak.app`, opening DevTools Network tab (0 requests).
   2. Toggling Wi-Fi **OFF (Airplane Mode)**.

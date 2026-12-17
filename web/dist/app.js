@@ -68,7 +68,9 @@
     const minor = abs % 100;
     return `${sign}${symbol}${major.toLocaleString("en-GB")}.${minor.toString().padStart(2, "0")}`;
   }
+  var SEPA_DEBIT = /\b(?:SEPA[\s_-]*(?:(?:CORE|B2B)[\s_-]*)?(?:DD|DIRECT[\s_-]*DEBIT)|SDD)\b/i;
   function extractBacsSun(text) {
+    if (SEPA_DEBIT.test(text)) return null;
     const match = text.match(/\b(?:SUN|BACS|DD\s*REF|ORIGINATOR|DD)[\s:#-]*(\d{6})\b/i);
     return match?.[1] ?? null;
   }
@@ -128,8 +130,8 @@
   }
   function inferPaymentRail(typeField, description, bacsSun) {
     const combined = `${typeField} ${description}`.toUpperCase();
+    if (SEPA_DEBIT.test(combined)) return "SEPA_DD";
     if (bacsSun || /\b(DIRECT DEBIT|DDR|DD|BACS)\b/.test(combined)) return "DIRECT_DEBIT";
-    if (/\b(SEPA\s*DD|SEPA DIRECT DEBIT|SDD)\b/.test(combined)) return "SEPA_DD";
     if (/\b(STANDING ORDER|SO)\b/.test(combined)) return "STANDING_ORDER";
     if (/\b(FASTER PAYMENT|FPO|FPI|FPS|BGC)\b/.test(combined)) return "FASTER_PAYMENT";
     if (/\b(CARD|DEB|VIS|MASTERCARD|CONTACTLESS|POS|APPLE PAY)\b/.test(combined)) return "CARD";
@@ -666,6 +668,7 @@
     ];
     const stamp = (/* @__PURE__ */ new Date()).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
     for (const f of findings) {
+      if (f.guardrail.type === "PAYMENT_ENQUIRY") continue;
       const monthStr = String(f.renewalMonth).padStart(2, "0");
       const dtStart = `${year}${monthStr}01`;
       const dtEnd = `${year}${monthStr}02`;
@@ -899,37 +902,27 @@
     const sunClause = input.bacsSun ? ` (Bacs SUN: ${input.bacsSun})` : "";
     const latestDate = input.transactionDates[input.transactionDates.length - 1] ?? "recent billing date";
     if (input.category === "UNAUTHORIZED_OR_DUPLICATE_DEBIT") {
-      const essentialClass2 = detectEssentialAccountClass(m);
       const scriptBody2 = [
-        `BACS DIRECT DEBIT GUARANTEE \u2014 IMMEDIATE INDEMNITY CLAIM`,
-        ``,
-        `To: My Bank's Direct Debit Indemnity Team`,
-        `Originator: ${input.displayLabel}${sunClause}`,
-        `Disputed Debit Amount: ${latestFormatted}`,
-        `Date of Disputed Debit: ${latestDate}`,
-        ``,
-        `Under the Bacs Direct Debit Guarantee, if an error is made in the payment of my Direct Debit by the organisation or my bank/building society, I am entitled to a full and immediate refund of the amount paid from my bank or building society.`,
-        ``,
-        `Please process an immediate Direct Debit Indemnity Claim refund of ${latestFormatted} for the duplicate/unauthorised debit referenced above${input.bacsSun ? ` (Service User Number ${input.bacsSun})` : ""}.`,
-        essentialClass2 !== "NONE" ? `NOTE: Do NOT cancel the underlying ${essentialClass2} Direct Debit mandate while the account remains active \u2014 refund only the duplicate/erroneous debit.` : `Please also confirm whether the Direct Debit mandate should be cancelled after the indemnity refund is credited.`,
-        ``,
-        `Sent directly by account holder (legal principal).`
+        "Hello,",
+        "",
+        `I see two payments of ${latestFormatted} each to ${input.displayLabel} on ${input.transactionDates.join(" and ")}.`,
+        "Could you confirm what each payment covered and provide the invoice or reference for each?",
+        "I would like to check whether they relate to separate purchases or billing periods.",
+        "",
+        "Thank you,",
+        "[INSERT NAME]"
       ].join("\n");
       return {
-        type: "BACS_DD_GUARANTEE_INDEMNITY",
-        essentialClass: essentialClass2,
-        allowRawDirectDebitCancel: essentialClass2 === "NONE",
-        statutoryCitation: "Bacs Direct Debit Guarantee (Immediate Full Refund Indemnity)",
+        type: "PAYMENT_ENQUIRY",
+        essentialClass: detectEssentialAccountClass(m),
+        allowRawDirectDebitCancel: false,
+        statutoryCitation: "Possible duplicate",
         adrScheme: null,
         adrClockWeeks: null,
-        primaryActionLabel: "Draft Bacs Indemnity Claim (Email Bank)",
-        primaryActionUri: encodeMailto(
-          "",
-          `Bacs Direct Debit Guarantee Indemnity Claim \u2014 ${input.displayLabel} (${latestFormatted})`,
-          scriptBody2
-        ),
+        primaryActionLabel: "Draft a payment enquiry",
+        primaryActionUri: encodeMailto("", `Payment enquiry \u2014 ${input.displayLabel}`, scriptBody2),
         scriptBody: scriptBody2,
-        safetyWarning: essentialClass2 !== "NONE" ? `Essential ${essentialClass2} account detected: request a Bacs Indemnity refund for the duplicate debit only; do NOT cancel the active mandate.` : null
+        safetyWarning: "Both payments may be valid. Check your invoices or ask the provider what each payment covered before taking further action."
       };
     }
     const essentialClass = detectEssentialAccountClass(m);
@@ -1370,7 +1363,7 @@
         const prev = sorted[i - 1];
         const curr = sorted[i];
         if (!prev || !curr) continue;
-        if (prev.debitPence === curr.debitPence && daysBetween(prev.date, curr.date) <= 5 && (curr.rail === "DIRECT_DEBIT" || curr.rail === "SEPA_DD" || curr.bacsSun !== null)) {
+        if (prev.debitPence === curr.debitPence && daysBetween(prev.date, curr.date) <= 5 && prev.rail === curr.rail && (curr.rail === "DIRECT_DEBIT" || curr.rail === "SEPA_DD") && (!prev.bacsSun || !curr.bacsSun || prev.bacsSun === curr.bacsSun)) {
           const displayLabel = toDisplayLabel(merchant);
           const guardrail = classifyActionGuardrail({
             category: "UNAUTHORIZED_OR_DUPLICATE_DEBIT",
@@ -1380,7 +1373,7 @@
             latestChargePence: curr.debitPence,
             previousChargePence: prev.debitPence,
             annualizedSavingsPence: curr.debitPence,
-            bacsSun: curr.bacsSun ?? prev.bacsSun,
+            bacsSun: curr.rail === "SEPA_DD" ? null : curr.bacsSun ?? prev.bacsSun,
             transactionDates: [prev.date, curr.date]
           });
           findings.push({
@@ -1394,10 +1387,10 @@
             previousChargePence: prev.debitPence,
             deltaPence: curr.debitPence,
             cadence: "ONE_OFF",
-            bacsSun: curr.bacsSun ?? prev.bacsSun,
+            bacsSun: curr.rail === "SEPA_DD" ? null : curr.bacsSun ?? prev.bacsSun,
             renewalMonth: monthFromIso(curr.date),
-            confidence: "HIGH",
-            evidenceSummary: `Duplicate Direct Debit of ${formatPence(curr.debitPence, curr.currency)} collected twice within ${daysBetween(prev.date, curr.date)} days (${prev.date} & ${curr.date}). Eligible for immediate Bacs Direct Debit Guarantee Indemnity refund.`,
+            confidence: "MEDIUM",
+            evidenceSummary: `Two ${curr.rail === "SEPA_DD" ? "SEPA " : ""}direct debits of ${formatPence(curr.debitPence, curr.currency)} each appear on ${prev.date} and ${curr.date}. The amount shown is one payment to check.`,
             transactionDates: [prev.date, curr.date],
             guardrail
           });
@@ -1841,7 +1834,7 @@
     LOYALTY_TAX_HIKE: "Out-of-Contract Loyalty Hikes",
     RECURRING_SUBSCRIPTION: "Recurring Subscriptions",
     PARALLEL_DUPLICATE_PROVIDER: "Parallel Duplicate Providers",
-    UNAUTHORIZED_OR_DUPLICATE_DEBIT: "Duplicate Direct Debits (Bacs)",
+    UNAUTHORIZED_OR_DUPLICATE_DEBIT: "Possible duplicates",
     UK261_AIRLINE_RECLAIM: "UK261 Airline Reclaim Window",
     RAIL_DELAY_REPAY: "UK Rail Delay Repay Window",
     TFL_MAX_FARE_SPIKE: "TfL Max-Fare Spikes",
@@ -1937,7 +1930,7 @@
     ctx.fillStyle = "#334155";
     ctx.font = isVertical ? "24px monospace" : "18px monospace";
     ctx.fillText(
-      `${data.leakCount} STATUTORY EXITS & RECLAIMS \xB7 ${data.reconciledBalanced ? "BALANCE VERIFIED (0p DIFF)" : "PARTIAL LEDGER"}`,
+      `${data.leakCount} ITEMS TO REVIEW \xB7 ${data.reconciledBalanced ? "BALANCE VERIFIED (0p DIFF)" : "PARTIAL LEDGER"}`,
       innerX,
       cardY + (isVertical ? 270 : 202)
     );
@@ -2079,7 +2072,7 @@
           <span class="badge badge-free">${escapeHtml(rankLabel)}</span>
           <span class="badge badge-cadence">${escapeHtml(finding.cadence)}</span>
         </div>
-        <span class="amount">${isDismissed ? "KEPT \xB7 " : ""}${escapeHtml(amountStr)}/yr</span>
+        <span class="amount">${isDismissed ? "KEPT \xB7 " : ""}${escapeHtml(amountStr)}${g.type === "PAYMENT_ENQUIRY" ? " to check" : "/yr"}</span>
       </div>
       <h3>${escapeHtml(finding.displayLabel)}</h3>
       ${comparison}
@@ -2137,7 +2130,7 @@
       { key: "ALL", label: `All (${audit.findings.length})` },
       { key: "LOYALTY_TAX_HIKE", label: `Price rises (${counts.get("LOYALTY_TAX_HIKE") ?? 0})` },
       { key: "RECURRING_SUBSCRIPTION", label: `Subscriptions (${counts.get("RECURRING_SUBSCRIPTION") ?? 0})` },
-      { key: "UNAUTHORIZED_OR_DUPLICATE_DEBIT", label: `Duplicate DDs (${counts.get("UNAUTHORIZED_OR_DUPLICATE_DEBIT") ?? 0})` },
+      { key: "UNAUTHORIZED_OR_DUPLICATE_DEBIT", label: `Possible duplicates (${counts.get("UNAUTHORIZED_OR_DUPLICATE_DEBIT") ?? 0})` },
       { key: "INSURANCE_MONTHLY_APR_DRAG", label: `Essential APR Drag (${counts.get("INSURANCE_MONTHLY_APR_DRAG") ?? 0})` },
       { key: "UK261_AIRLINE_RECLAIM", label: `UK261 (${counts.get("UK261_AIRLINE_RECLAIM") ?? 0})` },
       { key: "RAIL_DELAY_REPAY", label: `Rail Delay (${counts.get("RAIL_DELAY_REPAY") ?? 0})` },
@@ -2298,15 +2291,15 @@
       const unlocked = getActiveFindings(latestAudit).filter((f) => isFindingUnlocked(latestAudit, f));
       const txt = unlocked.map(
         (f, i) => `==================================================
-[${i + 1}] ${f.displayLabel} (${formatPence(f.annualizedSavingsPence, f.currency)}/yr)
+[${i + 1}] ${f.displayLabel} (${formatPence(f.annualizedSavingsPence, f.currency)}${f.guardrail.type === "PAYMENT_ENQUIRY" ? " to check" : "/yr"})
 Check first: ${f.guardrail.type}
-Citation: ${f.guardrail.statutoryCitation}
+Review: ${f.guardrail.statutoryCitation}
 Action URI: ${personalizeActionUri(f.guardrail.primaryActionUri, f.guardrail.scriptBody)}
 --------------------------------------------------
 ${personalizeText(f.guardrail.scriptBody)}
 `
       ).join("\n");
-      downloadBlob(txt, "zeroleak-statutory-notices.txt", "text/plain;charset=utf-8");
+      downloadBlob(txt, "zeroleak-drafts.txt", "text/plain;charset=utf-8");
     });
     $("preview-og-btn").addEventListener("click", () => {
       activeReceiptFormat = "1200x630";

@@ -126,7 +126,7 @@ describe('guardrails.ts — classifyActionGuardrail Statutory Routing & Safety B
     expect(eu.primaryActionUri.startsWith('mailto:')).toBe(true);
   });
 
-  it('generates Bacs Direct Debit Guarantee Indemnity script with 6-digit SUN for duplicate/unauthorized debits', () => {
+  it('offers an enquiry even when a Bacs SUN is present', () => {
     const bacs = classifyActionGuardrail({
       category: 'UNAUTHORIZED_OR_DUPLICATE_DEBIT',
       merchantCanonical: 'PUREGYM LIMITED',
@@ -138,9 +138,10 @@ describe('guardrails.ts — classifyActionGuardrail Statutory Routing & Safety B
       bacsSun: '419822',
       transactionDates: ['2026-12-03', '2026-12-04'],
     });
-    expect(bacs.type).toBe('BACS_DD_GUARANTEE_INDEMNITY');
-    expect(bacs.scriptBody).toContain('BACS DIRECT DEBIT GUARANTEE');
-    expect(bacs.scriptBody).toContain('419822');
+    expect(bacs.type).toBe('PAYMENT_ENQUIRY');
+    expect(bacs.allowRawDirectDebitCancel).toBe(false);
+    expect(bacs.scriptBody).toContain('2026-12-03 and 2026-12-04');
+    expect(decodeURIComponent(bacs.primaryActionUri)).not.toMatch(/refund|claim|indemnity|cancel|unauthorised/i);
     expect(bacs.primaryActionUri.startsWith('mailto:')).toBe(true);
   });
 });

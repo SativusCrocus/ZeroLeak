@@ -197,7 +197,7 @@ export function detectLeaks(
   let findingSeq = 1;
   const nextId = (prefix: string) => `${prefix}_${findingSeq++}`;
 
-  // 1. Unauthorized / Duplicate Direct Debits (same merchant + identical amount within <= 5 days)
+  // 1. Possible duplicate direct debits (same merchant + identical amount within <= 5 days)
   for (const [groupKey, list] of byMerchant.entries()) {
     const merchant = list[0]!.merchantCanonical;
     const sorted = [...list].sort((a, b) => a.date.localeCompare(b.date));
@@ -208,7 +208,9 @@ export function detectLeaks(
       if (
         prev.debitPence === curr.debitPence &&
         daysBetween(prev.date, curr.date) <= 5 &&
-        (curr.rail === 'DIRECT_DEBIT' || curr.rail === 'SEPA_DD' || curr.bacsSun !== null)
+        prev.rail === curr.rail &&
+        (curr.rail === 'DIRECT_DEBIT' || curr.rail === 'SEPA_DD') &&
+        (!prev.bacsSun || !curr.bacsSun || prev.bacsSun === curr.bacsSun)
       ) {
         const displayLabel = toDisplayLabel(merchant);
         const guardrail = classifyActionGuardrail({
@@ -219,7 +221,7 @@ export function detectLeaks(
           latestChargePence: curr.debitPence,
           previousChargePence: prev.debitPence,
           annualizedSavingsPence: curr.debitPence,
-          bacsSun: curr.bacsSun ?? prev.bacsSun,
+          bacsSun: curr.rail === 'SEPA_DD' ? null : curr.bacsSun ?? prev.bacsSun,
           transactionDates: [prev.date, curr.date],
         });
 
@@ -234,10 +236,10 @@ export function detectLeaks(
           previousChargePence: prev.debitPence,
           deltaPence: curr.debitPence,
           cadence: 'ONE_OFF',
-          bacsSun: curr.bacsSun ?? prev.bacsSun,
+          bacsSun: curr.rail === 'SEPA_DD' ? null : curr.bacsSun ?? prev.bacsSun,
           renewalMonth: monthFromIso(curr.date),
-          confidence: 'HIGH',
-          evidenceSummary: `Duplicate Direct Debit of ${formatPence(curr.debitPence, curr.currency)} collected twice within ${daysBetween(prev.date, curr.date)} days (${prev.date} & ${curr.date}). Eligible for immediate Bacs Direct Debit Guarantee Indemnity refund.`,
+          confidence: 'MEDIUM',
+          evidenceSummary: `Two ${curr.rail === 'SEPA_DD' ? 'SEPA ' : ''}direct debits of ${formatPence(curr.debitPence, curr.currency)} each appear on ${prev.date} and ${curr.date}. The amount shown is one payment to check.`,
           transactionDates: [prev.date, curr.date],
           guardrail,
         });

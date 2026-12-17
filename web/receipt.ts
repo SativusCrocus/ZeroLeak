@@ -23,7 +23,7 @@ const CATEGORY_LABELS: Record<LeakCategory, string> = {
   LOYALTY_TAX_HIKE: 'Out-of-Contract Loyalty Hikes',
   RECURRING_SUBSCRIPTION: 'Recurring Subscriptions',
   PARALLEL_DUPLICATE_PROVIDER: 'Parallel Duplicate Providers',
-  UNAUTHORIZED_OR_DUPLICATE_DEBIT: 'Duplicate Direct Debits (Bacs)',
+  UNAUTHORIZED_OR_DUPLICATE_DEBIT: 'Possible duplicates',
   UK261_AIRLINE_RECLAIM: 'UK261 Airline Reclaim Window',
   RAIL_DELAY_REPAY: 'UK Rail Delay Repay Window',
   TFL_MAX_FARE_SPIKE: 'TfL Max-Fare Spikes',
@@ -167,7 +167,7 @@ export function renderSavingsReceiptCanvas(
   ctx.fillStyle = '#334155';
   ctx.font = isVertical ? '24px monospace' : '18px monospace';
   ctx.fillText(
-    `${data.leakCount} STATUTORY EXITS & RECLAIMS · ${data.reconciledBalanced ? 'BALANCE VERIFIED (0p DIFF)' : 'PARTIAL LEDGER'}`,
+    `${data.leakCount} ITEMS TO REVIEW · ${data.reconciledBalanced ? 'BALANCE VERIFIED (0p DIFF)' : 'PARTIAL LEDGER'}`,
     innerX,
     cardY + (isVertical ? 270 : 202),
   );
